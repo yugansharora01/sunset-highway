@@ -25,6 +25,10 @@ button{font:400 24px/1 "Lilita One",system-ui,sans-serif;min-height:56px;padding
 button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 progress{width:min(320px,80vw);height:12px;appearance:none;border:0;border-radius:6px;overflow:hidden;background:#2a0e40}
 progress::-webkit-progress-bar{background:#2a0e40}progress::-webkit-progress-value{background:#ffd23f}progress::-moz-progress-bar{background:#ffd23f}
+#full{position:fixed;z-index:1;top:max(2.8vh,env(safe-area-inset-top));right:calc(env(safe-area-inset-right) + 20.5vh);width:max(44px,10.5vh);height:max(44px,10.5vh);min-height:0;padding:0;border-radius:28%;background:#1b0037d9;color:#fff;display:grid;place-items:center;touch-action:manipulation}
+#full svg{width:52%;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+#full .in,#full.on .out{display:none}#full.on .in{display:inline}
+#tip{position:fixed;z-index:1;top:calc(max(44px,10.5vh) + 6vh);right:16px;left:16px;width:fit-content;max-width:340px;margin:0 0 0 auto;padding:10px 16px;border-radius:16px;background:#1b0037f2}
 [hidden]{display:none!important}
 #msg{min-height:1.5em;margin:0;text-shadow:0 1px 6px #1b0037}
 dl{display:grid;grid-template-columns:auto auto;gap:4px 18px;margin:auto 0 0;text-align:start}
@@ -40,30 +44,49 @@ dt{font-weight:700;color:#ffd23f}dd{margin:0}
  <dl class="tap"><dt>Arrows</dt><dd>Steer with your left thumb</dd><dt>Boost, Brake</dt><dd>Hold with your right thumb</dd><dt>Phone</dt><dd>Hold it sideways</dd></dl>
  <dl class="type"><dt>A / D or ← / →</dt><dd>Steer (the car drives by itself)</dd><dt>Space, W or ↑</dt><dd>Boost</dd><dt>S or ↓</dt><dd>Brake</dd></dl>
 </div>
+<button id="full" aria-label="Full screen" title="Full screen" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="out" d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/><path class="in" d="M9 3v6H3M21 9h-6V3M15 21v-6h6M3 15h6v6"/></svg></button>
+<p id="tip" role="status" hidden>iPhone has no full screen button for web pages. Tap Share, then Add to Home Screen, and open the game from there.</p>
 <script>
 // Unity 6000.7 crashes at the first touch where the browser has JSPI (Unity issue UUM-164207).
 // Hiding it before the loader runs makes Unity use its own fallback. Remove once Unity fixes it.
 delete WebAssembly.promising; delete WebAssembly.Suspending;
 </script>
-<script src="Build/Web.loader.js?v=20261229031004"></script>
+<script src="Build/Web.loader.js?v=20261229121726"></script>
 <script>
 {
   const $ = id => document.getElementById(id), canvas = $('unity-canvas');
   const fail = m => { $('cover').className = ''; $('bar').hidden = true; $('msg').textContent = 'The game could not start: ' + m; };
   canvas.addEventListener('pointerdown', () => canvas.focus());
   canvas.addEventListener('contextmenu', e => e.preventDefault());
-  // phones: full screen and sideways where the browser allows it (Android); the game itself asks for a turn elsewhere
+  // full screen, and sideways on phones that allow it (Android); the game itself asks for a turn elsewhere
+  const doc = document, page = doc.documentElement, full = $('full');
+  const isFull = () => !!(doc.fullscreenElement || doc.webkitFullscreenElement);
+  const canFull = doc.fullscreenEnabled || doc.webkitFullscreenEnabled;
   const sideways = async () => {
-    try { await document.documentElement.requestFullscreen(); await screen.orientation.lock('landscape'); } catch { }
+    try { await (page.requestFullscreen || page.webkitRequestFullscreen).call(page); await screen.orientation.lock('landscape'); } catch { }
   };
+  // no button when opened from the home screen (already full), or inside a frame that forbids it
+  const installed = navigator.standalone || matchMedia('(display-mode: fullscreen)').matches;
+  full.hidden = installed || !(canFull || (/iPhone|iPod/.test(navigator.userAgent) && self === top));
+  let tipTimer;
+  full.onclick = () => {
+    if (!canFull) { $('tip').hidden = false; clearTimeout(tipTimer); tipTimer = setTimeout(() => $('tip').hidden = true, 7000); }
+    else if (isFull()) (doc.exitFullscreen || doc.webkitExitFullscreen).call(doc);
+    else sideways();
+    if ($('cover').className === 'gone') canvas.focus(); // so Space boosts instead of pressing this button again
+  };
+  for (const e of ['fullscreenchange', 'webkitfullscreenchange']) doc.addEventListener(e, () => {
+    full.classList.toggle('on', isFull());
+    full.title = isFull() ? 'Leave full screen' : 'Full screen'; full.setAttribute('aria-label', full.title);
+  });
   $('go').onclick = () => {
     if (matchMedia('(pointer: coarse)').matches) sideways();
     $('go').hidden = true; $('bar').hidden = false; $('msg').textContent = 'Loading the game';
     if (!self.createUnityInstance) return fail('its files did not load.');
     createUnityInstance(canvas, {
-      dataUrl: 'Build/Web.data.unityweb?v=20261229031004',
-      frameworkUrl: 'Build/Web.framework.js.unityweb?v=20261229031004',
-      codeUrl: 'Build/Web.wasm.unityweb?v=20261229031004',
+      dataUrl: 'Build/Web.data.unityweb?v=20261229121726',
+      frameworkUrl: 'Build/Web.framework.js.unityweb?v=20261229121726',
+      codeUrl: 'Build/Web.wasm.unityweb?v=20261229121726',
       streamingAssetsUrl: 'StreamingAssets',
       companyName: "DefaultCompany",
       productName: "Car Game",
