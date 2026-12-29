@@ -51,7 +51,7 @@ dt{font-weight:700;color:#ffd23f}dd{margin:0}
 // Hiding it before the loader runs makes Unity use its own fallback. Remove once Unity fixes it.
 delete WebAssembly.promising; delete WebAssembly.Suspending;
 </script>
-<script src="Build/Web.loader.js?v=20261229182012"></script>
+<script src="Build/Web.loader.js?v=20261230001218"></script>
 <script>
 {
   const $ = id => document.getElementById(id), canvas = $('unity-canvas');
@@ -84,9 +84,9 @@ delete WebAssembly.promising; delete WebAssembly.Suspending;
     $('go').hidden = true; $('bar').hidden = false; $('msg').textContent = 'Loading the game';
     if (!self.createUnityInstance) return fail('its files did not load.');
     createUnityInstance(canvas, {
-      dataUrl: 'Build/Web.data.unityweb?v=20261229182012',
-      frameworkUrl: 'Build/Web.framework.js.unityweb?v=20261229182012',
-      codeUrl: 'Build/Web.wasm.unityweb?v=20261229182012',
+      dataUrl: 'Build/Web.data.unityweb?v=20261230001218',
+      frameworkUrl: 'Build/Web.framework.js.unityweb?v=20261230001218',
+      codeUrl: 'Build/Web.wasm.unityweb?v=20261230001218',
       streamingAssetsUrl: 'StreamingAssets',
       companyName: "DefaultCompany",
       productName: "Car Game",
