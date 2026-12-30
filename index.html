@@ -41,8 +41,8 @@ dt{font-weight:700;color:#ffd23f}dd{margin:0}
  <button id="go">Play</button>
  <progress id="bar" max="1" value="0" hidden></progress>
  <p id="msg" role="status"></p>
- <dl class="tap"><dt>Arrows</dt><dd>Steer with your left thumb</dd><dt>Boost, Brake</dt><dd>Hold with your right thumb</dd><dt>Phone</dt><dd>Hold it sideways</dd></dl>
- <dl class="type"><dt>A / D or ← / →</dt><dd>Steer (the car drives by itself)</dd><dt>Space, W or ↑</dt><dd>Boost</dd><dt>S or ↓</dt><dd>Brake</dd></dl>
+ <dl class="tap"><dt>Left / right side</dt><dd>Hold anywhere to steer</dd><dt>Round button</dt><dd>Boost, or use your power</dd><dt>Pedals</dt><dd>Brake, or drift in a race</dd><dt>Phone</dt><dd>Hold it sideways</dd></dl>
+ <dl class="type"><dt>A / D or ← / →</dt><dd>Steer (the car drives by itself)</dd><dt>Space, W or ↑</dt><dd>Boost</dd><dt>S or ↓</dt><dd>Brake, or drift in a race</dd></dl>
 </div>
 <button id="full" aria-label="Full screen" title="Full screen" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="out" d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/><path class="in" d="M9 3v6H3M21 9h-6V3M15 21v-6h6M3 15h6v6"/></svg></button>
 <p id="tip" role="status" hidden>iPhone has no full screen button for web pages. Tap Share, then Add to Home Screen, and open the game from there.</p>
@@ -51,7 +51,7 @@ dt{font-weight:700;color:#ffd23f}dd{margin:0}
 // Hiding it before the loader runs makes Unity use its own fallback. Remove once Unity fixes it.
 delete WebAssembly.promising; delete WebAssembly.Suspending;
 </script>
-<script src="Build/Web.loader.js?v=20261230001218"></script>
+<script src="Build/Web.loader.js?v=20261230163625"></script>
 <script>
 {
   const $ = id => document.getElementById(id), canvas = $('unity-canvas');
@@ -84,9 +84,9 @@ delete WebAssembly.promising; delete WebAssembly.Suspending;
     $('go').hidden = true; $('bar').hidden = false; $('msg').textContent = 'Loading the game';
     if (!self.createUnityInstance) return fail('its files did not load.');
     createUnityInstance(canvas, {
-      dataUrl: 'Build/Web.data.unityweb?v=20261230001218',
-      frameworkUrl: 'Build/Web.framework.js.unityweb?v=20261230001218',
-      codeUrl: 'Build/Web.wasm.unityweb?v=20261230001218',
+      dataUrl: 'Build/Web.data.unityweb?v=20261230163625',
+      frameworkUrl: 'Build/Web.framework.js.unityweb?v=20261230163625',
+      codeUrl: 'Build/Web.wasm.unityweb?v=20261230163625',
       streamingAssetsUrl: 'StreamingAssets',
       companyName: "DefaultCompany",
       productName: "Car Game",
